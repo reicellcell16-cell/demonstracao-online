@@ -1,12 +1,307 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<title>Demonstração online</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RGDaSorte - Demonstração Online</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #eef2f7;
+  font-family: Arial, sans-serif;
+  color: #172033;
+}
+
+.container {
+  max-width: 650px;
+  margin: 20px auto;
+  background: white;
+  padding: 24px;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(0,0,0,.09);
+}
+
+header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+header h1 {
+  color: #174ea6;
+  margin-bottom: 6px;
+}
+
+.aviso {
+  background: #fff3cd;
+  color: #765500;
+  padding: 12px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 13px;
+}
+
+h2 {
+  font-size: 19px;
+  margin-top: 24px;
+}
+
+.horario {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px;
+  margin: 9px 0;
+  border: 1px solid #dce2eb;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.horario:has(input:checked) {
+  background: #e8f0fe;
+  border-color: #3975d7;
+}
+
+.horario input {
+  width: 21px;
+  height: 21px;
+  cursor: pointer;
+}
+
+.resumo {
+  background: #f0f5ff;
+  padding: 18px;
+  margin-top: 22px;
+  border-radius: 10px;
+}
+
+.linha {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+
+.total {
+  font-size: 25px;
+  font-weight: bold;
+  color: #174ea6;
+  border-top: 1px solid #cbd7eb;
+  padding-top: 15px;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 9px;
+  margin-top: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.confirmar {
+  background: #176b3a;
+  color: white;
+}
+
+.limpar {
+  background: #e5e9f0;
+  color: #27364d;
+}
+
+.comprovante {
+  display: none;
+  border: 1px dashed #8292a8;
+  padding: 18px;
+  margin-top: 20px;
+  border-radius: 8px;
+}
+
+.comprovante h3 {
+  text-align: center;
+}
+
+.rodape {
+  text-align: center;
+  font-size: 12px;
+  color: #657187;
+  margin-top: 25px;
+}
+
+@media(max-width:480px) {
+  body { padding: 10px; }
+  .container { padding: 17px; }
+}
+</style>
 </head>
+
 <body>
-<h1>Demonstração online</h1>
-<p>Página de teste de conexão.</p>
-<p>Sem apostas ou valores reais.</p>
+
+<main class="container">
+
+<header>
+  <h1>RGDaSorte</h1>
+  <p>Demonstração Online</p>
+</header>
+
+<div class="aviso">
+  AMBIENTE DE TESTE — SOMENTE DADOS FICTÍCIOS.
+  Não realiza apostas ou pagamentos.
+</div>
+
+<h2>Selecionar horários</h2>
+
+<div id="horarios">
+
+  <label class="horario">
+    <span>09h20</span>
+    <input type="checkbox" value="09h20">
+  </label>
+
+  <label class="horario">
+    <span>11h00</span>
+    <input type="checkbox" value="11h00">
+  </label>
+
+  <label class="horario">
+    <span>14h00</span>
+    <input type="checkbox" value="14h00">
+  </label>
+
+  <label class="horario">
+    <span>18h20</span>
+    <input type="checkbox" value="18h20">
+  </label>
+
+</div>
+
+<div class="resumo">
+
+  <div class="linha">
+    <span>Horários selecionados:</span>
+    <strong id="quantidade">0</strong>
+  </div>
+
+  <div class="linha">
+    <span>Valor fictício por horário:</span>
+    <strong>R$ 2,00</strong>
+  </div>
+
+  <div class="linha total">
+    <span>Total:</span>
+    <span id="total">R$ 0,00</span>
+  </div>
+
+</div>
+
+<button class="confirmar" onclick="gerarComprovante()">
+  GERAR COMPROVANTE DE DEMONSTRAÇÃO
+</button>
+
+<button class="limpar" onclick="limparTudo()">
+  LIMPAR SELEÇÃO
+</button>
+
+<section class="comprovante" id="comprovante">
+  <h3>COMPROVANTE DE DEMONSTRAÇÃO</h3>
+  <p><strong>Status:</strong> Simulação fictícia</p>
+  <p><strong>Horários:</strong></p>
+  <ul id="listaComprovante"></ul>
+  <p><strong>Quantidade:</strong> <span id="qtdComprovante"></span></p>
+  <p><strong>Total fictício:</strong> <strong id="totalComprovante"></strong></p>
+  <p style="text-align:center">
+    Nenhuma aposta ou pagamento foi realizado.
+  </p>
+</section>
+
+<footer class="rodape">
+  RGDaSorte — Protótipo independente para testes.
+  <br>
+  Dados armazenados somente durante esta sessão.
+</footer>
+
+</main>
+
+<script>
+const VALOR = 2.00;
+
+const caixas = document.querySelectorAll(
+  '#horarios input[type="checkbox"]'
+);
+
+function atualizar() {
+  const selecionados = [...caixas]
+    .filter(c => c.checked);
+
+  const quantidade = selecionados.length;
+  const total = quantidade * VALOR;
+
+  document.getElementById('quantidade')
+    .textContent = quantidade;
+
+  document.getElementById('total')
+    .textContent = total.toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    });
+
+  document.getElementById('comprovante')
+    .style.display = 'none';
+}
+
+caixas.forEach(caixa => {
+  caixa.addEventListener('change', atualizar);
+});
+
+function gerarComprovante() {
+  const selecionados = [...caixas]
+    .filter(c => c.checked);
+
+  if (selecionados.length === 0) {
+    alert('Selecione pelo menos um horário fictício.');
+    return;
+  }
+
+  const quantidade = selecionados.length;
+  const total = quantidade * VALOR;
+
+  const lista = document.getElementById('listaComprovante');
+  lista.innerHTML = '';
+
+  selecionados.forEach(item => {
+    const li = document.createElement('li');
+    li.textContent = item.value + ' — R$ 2,00';
+    lista.appendChild(li);
+  });
+
+  document.getElementById('qtdComprovante')
+    .textContent = quantidade;
+
+  document.getElementById('totalComprovante')
+    .textContent = total.toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    });
+
+  document.getElementById('comprovante')
+    .style.display = 'block';
+}
+
+function limparTudo() {
+  caixas.forEach(c => c.checked = false);
+  atualizar();
+}
+
+atualizar();
+</script>
+
 </body>
 </html>
