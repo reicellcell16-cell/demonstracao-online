@@ -302,6 +302,28 @@ function limparTudo() {
 
 atualizar();
 </script>
-
+<style>
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #comprovante, #comprovante * {
+    visibility: visible;
+  }
+  #comprovante {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 48mm;
+    font-size: 12px;
+    color: black;
+    border: none;
+  }
+}
+</style>
+<button onclick="window.print()">
+  Imprimir demonstração
+</button>
 </body>
+  
 </html>
